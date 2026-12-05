@@ -21,7 +21,7 @@ public sealed class GameInputCoverageTests
         string report = File.ReadAllText(FindRepoFile("docs/gameinput-api-coverage.md"));
 
         Assert.Contains("InputWeave.GameInput v0.0.1", report);
-        Assert.Contains("Microsoft.GameInput 4.0.306", report);
+        Assert.Contains("Microsoft.GameInput 4.1.315", report);
         Assert.Contains("缺口：0", report);
         Assert.IsFalse(report.Contains("v.0.0.1", StringComparison.Ordinal));
     }
@@ -33,7 +33,7 @@ public sealed class GameInputCoverageTests
 
         Assert.Contains("## Microsoft 官方 ", report);
         Assert.Contains("版本異動摘要", report);
-        Assert.Contains("https://www.nuget.org/packages/Microsoft.GameInput/4.0.306", report);
+        Assert.Contains("https://www.nuget.org/packages/Microsoft.GameInput/4.1.315", report);
     }
 
     [TestMethod]
@@ -46,7 +46,8 @@ public sealed class GameInputCoverageTests
         Assert.Contains("列舉：27 / 27", report);
         Assert.Contains("結構：33 / 33", report);
         Assert.Contains("回呼委派：2 / 2", report);
-        Assert.Contains("COM Interface：7 / 7", report);
+        Assert.Contains("COM Interface：8 / 8", report);
+        Assert.Contains("COM 方法：121 / 121", report);
         Assert.Contains("HRESULT：10 / 10", report);
     }
 

@@ -9,8 +9,9 @@ try
 {
     GeneratorOptions options = GeneratorOptions.Parse(args);
     string headerText = File.ReadAllText(options.HeaderPath, Encoding.UTF8);
+    string[] extraHeaderTexts = [.. options.ExtraHeaderPaths.Select(path => File.ReadAllText(path, Encoding.UTF8))];
     IReadOnlyList<EnumDefinition> enums = GameInputHeaderParser.ParseEnums(headerText);
-    AbiManifest manifest = GameInputHeaderParser.ParseAbiManifest(headerText, enums);
+    AbiManifest manifest = GameInputHeaderParser.ParseAbiManifest(headerText, extraHeaderTexts, enums);
     if (manifest.ApiVersion != 4)
     {
         throw new InvalidOperationException("目前繫結產生器僅支援 GameInput API 4；不得產生舊版介面或混用不同版本的 ABI。");
@@ -68,11 +69,12 @@ static string NormalizeToCrlf(string value)
     return normalized.Replace("\n", "\r\n", StringComparison.Ordinal);
 }
 
-internal sealed record GeneratorOptions(string HeaderPath, string OutputPath, string? ManifestPath, string? InteropOutputDir, string Namespace, string DocsPath)
+internal sealed record GeneratorOptions(string HeaderPath, IReadOnlyList<string> ExtraHeaderPaths, string OutputPath, string? ManifestPath, string? InteropOutputDir, string Namespace, string DocsPath)
 {
     public static GeneratorOptions Parse(string[] args)
     {
         string? header = null;
+        List<string> extraHeaders = [];
         string? output = null;
         string? manifest = null;
         string? interopOutputDir = null;
@@ -98,6 +100,9 @@ internal sealed record GeneratorOptions(string HeaderPath, string OutputPath, st
                 case "--header":
                     header = ReadValue();
                     break;
+                case "--extra-header":
+                    extraHeaders.Add(ReadValue());
+                    break;
                 case "--output":
                     output = ReadValue();
                     break;
@@ -116,7 +121,7 @@ internal sealed record GeneratorOptions(string HeaderPath, string OutputPath, st
                 case "--help":
                 case "-h":
                 case "/?":
-                    throw new ArgumentException("用法：--header <GameInput.h> --output <GameInputEnums.g.cs> --docs <gameinput-xml-docs.json> [--manifest <gameinput-abi-manifest.json>] [--interop-output-dir <Generated 目錄>] [--namespace <命名空間>]");
+                    throw new ArgumentException("用法：--header <GameInput.h> [--extra-header <附屬標頭.h>] --output <GameInputEnums.g.cs> --docs <gameinput-xml-docs.json> [--manifest <gameinput-abi-manifest.json>] [--interop-output-dir <Generated 目錄>] [--namespace <命名空間>]");
                 default:
                     throw new ArgumentException($"未知參數：{current}");
             }
@@ -137,10 +142,25 @@ internal sealed record GeneratorOptions(string HeaderPath, string OutputPath, st
             throw new ArgumentException("必須指定 --docs。");
         }
 
-        return !File.Exists(header)
-            ? throw new FileNotFoundException("找不到 GameInput.h。", header)
-            : new GeneratorOptions(
+        if (!File.Exists(header))
+        {
+            throw new FileNotFoundException("找不到 GameInput.h。", header);
+        }
+
+        List<string> resolvedExtraHeaders = [];
+        foreach (string extraHeader in extraHeaders)
+        {
+            if (!File.Exists(extraHeader))
+            {
+                throw new FileNotFoundException("找不到指定的附屬標頭。", extraHeader);
+            }
+
+            resolvedExtraHeaders.Add(Path.GetFullPath(extraHeader));
+        }
+
+        return new GeneratorOptions(
             Path.GetFullPath(header),
+            resolvedExtraHeaders,
             Path.GetFullPath(output),
             string.IsNullOrWhiteSpace(manifest) ? null : Path.GetFullPath(manifest),
             string.IsNullOrWhiteSpace(interopOutputDir) ? null : Path.GetFullPath(interopOutputDir),
@@ -287,14 +307,27 @@ internal static partial class GameInputHeaderParser
         return enums.Count == 0 ? throw new InvalidOperationException("GameInput.h 未找到任何 enum。") : (IReadOnlyList<EnumDefinition>)enums;
     }
 
-    public static AbiManifest ParseAbiManifest(string headerText, IReadOnlyList<EnumDefinition> enums)
+    public static AbiManifest ParseAbiManifest(string headerText, IReadOnlyList<string> extraHeaderTexts, IReadOnlyList<EnumDefinition> enums)
     {
+        List<InterfaceDefinition> interfaces = ParseInterfaces(headerText);
+        HashSet<string> interfaceNames = new(interfaces.Select(static item => item.Name), StringComparer.Ordinal);
+        foreach (string extraHeaderText in extraHeaderTexts)
+        {
+            foreach (InterfaceDefinition extraInterface in ParseInterfaces(extraHeaderText))
+            {
+                if (interfaceNames.Add(extraInterface.Name))
+                {
+                    interfaces.Add(extraInterface);
+                }
+            }
+        }
+
         return new AbiManifest(
             ApiVersion: int.Parse(Regex.Match(headerText, @"#define GAMEINPUT_API_VERSION (\d+)").Groups[1].Value, CultureInfo.InvariantCulture),
             Enums: enums,
             Structs: ParseStructs(headerText),
             Callbacks: ParseCallbacks(headerText),
-            Interfaces: ParseInterfaces(headerText),
+            Interfaces: interfaces,
             HResults: ParseHResults(headerText),
             Constants: ParseConstants(headerText),
             Functions: FunctionRegex().Matches(headerText).Select(match => new FunctionDefinition(
@@ -826,6 +859,26 @@ internal static partial class GameInputInteropWriter
         builder.AppendLine($"    private {interfaceDefinition.Name}Vtbl* Vtbl => ({interfaceDefinition.Name}Vtbl*)(*(void**)Pointer);");
         builder.AppendLine();
         builder.AppendLine("    /// <summary>");
+        builder.AppendLine("    /// Calls QueryInterface on the native vtable to query another COM interface pointer.");
+        builder.AppendLine("    /// 呼叫原生 vtable 的 QueryInterface，查詢另一個 COM 介面指標。");
+        builder.AppendLine("    /// </summary>");
+        builder.AppendLine("    /// <param name=\"iid\">The target interface identifier. 目標介面識別碼。</param>");
+        builder.AppendLine("    /// <param name=\"result\">The queried interface pointer when successful. 成功時接收查詢到的介面指標。</param>");
+        builder.AppendLine("    /// <returns>The HRESULT returned by QueryInterface. QueryInterface 回傳的 HRESULT。</returns>");
+        builder.AppendLine("    public int QueryInterface(ref Guid iid, out IntPtr result)");
+        builder.AppendLine("    {");
+        builder.AppendLine("        void* rawResult = null;");
+        builder.AppendLine("        int hResult;");
+        builder.AppendLine("        fixed (Guid* iidPtr = &iid)");
+        builder.AppendLine("        {");
+        builder.AppendLine("            hResult = Vtbl->QueryInterface(Pointer, iidPtr, &rawResult);");
+        builder.AppendLine("        }");
+        builder.AppendLine();
+        builder.AppendLine("        result = (IntPtr)rawResult;");
+        builder.AppendLine("        return hResult;");
+        builder.AppendLine("    }");
+        builder.AppendLine();
+        builder.AppendLine("    /// <summary>");
         builder.AppendLine("    /// Calls AddRef on the native vtable to increment the reference count.");
         builder.AppendLine("    /// 呼叫原生 vtable 的 AddRef，增加參考計數。");
         builder.AppendLine("    /// </summary>");
@@ -1235,6 +1288,11 @@ internal static partial class GameInputInteropWriter
             "IGameInputDevice.GetOutputReportInfo" => Method("uint GetOutputReportInfo(uint count, IntPtr buffer);"),
             "IGameInputDevice.GetFeatureReportCount" => Method("uint GetFeatureReportCount();"),
             "IGameInputDevice.GetFeatureReportInfo" => Method("uint GetFeatureReportInfo(uint count, IntPtr buffer);"),
+            "IGameInputAutomation.AddDevice" => Method("int AddDevice(GameInputKind supportedInput, out AppLocalDeviceId deviceId);"),
+            "IGameInputAutomation.RemoveDevice" => Method("int RemoveDevice(ref AppLocalDeviceId deviceId);"),
+            "IGameInputAutomation.InjectGamepadReading" => Method("int InjectGamepadReading(ref AppLocalDeviceId deviceId, IntPtr state);"),
+            "IGameInputAutomation.InjectKeyboardReading" => Method("int InjectKeyboardReading(ref AppLocalDeviceId deviceId, uint keyCount, IntPtr keys);"),
+            "IGameInputAutomation.InjectMouseReading" => Method("int InjectMouseReading(ref AppLocalDeviceId deviceId, IntPtr state);"),
             _ => throw new InvalidOperationException($"未支援的 COM 方法：{key}。")
         };
     }

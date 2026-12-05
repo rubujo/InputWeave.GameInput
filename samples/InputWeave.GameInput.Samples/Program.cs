@@ -15,6 +15,7 @@ string[] knownFlags =
     "--events",
     "--di",
     "--poll",
+    "--automation",
     "--help",
     "-h"
 ];
@@ -32,6 +33,7 @@ bool enableAsync = HasFlag("--async");
 bool enableEvents = HasFlag("--events");
 bool enableDi = HasFlag("--di");
 bool enablePoll = HasFlag("--poll");
+bool enableAutomation = HasFlag("--automation");
 
 string? unknownArgument = args.FirstOrDefault(argument => !knownFlags.Any(flag => string.Equals(argument, flag, StringComparison.OrdinalIgnoreCase)));
 
@@ -95,6 +97,11 @@ try
     {
         DemonstrateNonBlockingGamepadPoll(manager);
     }
+
+    if (enableAutomation)
+    {
+        DemonstrateAutomation();
+    }
 }
 catch (DllNotFoundException ex)
 {
@@ -103,7 +110,7 @@ catch (DllNotFoundException ex)
 }
 catch (EntryPointNotFoundException ex)
 {
-    Console.WriteLine("目前載入的 GameInput.dll 不含必要進入點。請確認 GameInput runtime 版本符合 Microsoft.GameInput 4.0.306。");
+    Console.WriteLine("目前載入的 GameInput.dll 不含必要進入點。請確認 GameInput runtime 版本符合 Microsoft.GameInput 4.1.315。");
     Console.WriteLine(ex.Message);
 }
 catch (GameInputException ex) when (ex.IsNotFound)
@@ -129,6 +136,7 @@ static void PrintUsage()
     Console.WriteLine("  dotnet run --project samples/InputWeave.GameInput.Samples -- --events");
     Console.WriteLine("  dotnet run --project samples/InputWeave.GameInput.Samples -- --di");
     Console.WriteLine("  dotnet run --project samples/InputWeave.GameInput.Samples -- --poll");
+    Console.WriteLine("  dotnet run --project samples/InputWeave.GameInput.Samples -- --automation");
     Console.WriteLine();
     Console.WriteLine("預設只做唯讀列舉、polling 與 callback 示範。各旗標可疊加使用，示範對應的進階功能：");
     Console.WriteLine("  --rumble        對支援裝置短暫輸出低強度震動。");
@@ -138,6 +146,7 @@ static void PrintUsage()
     Console.WriteLine("  --async         示範 RefreshDevicesAsync/WaitForGamepadAsync 等非同步 API。");
     Console.WriteLine("  --events        示範 DeviceChanged event 與 DeviceChanges/IObservable 訂閱。");
     Console.WriteLine("  --di            示範透過 ServiceCollection 以 DI 註冊並解析 GameInputDeviceManager。");
+    Console.WriteLine("  --automation    示範 IGameInputAutomation 合成裝置與輸入注入（需 GAMEINPUT_AUTOMATION_ENABLE=1）。");
     Console.WriteLine("  --poll          示範熱插拔安全、無阻塞手把輪詢迴圈（Non-blocking Hot-plug Polling Loop）。");
 }
 
@@ -553,6 +562,40 @@ static void DemonstrateNonBlockingGamepadPoll(GameInputDeviceManager manager)
     finally
     {
         manager.DeviceChanged -= onDeviceChanged;
+    }
+}
+
+static void DemonstrateAutomation()
+{
+    WriteSection("自動化輸入注入（IGameInputAutomation）");
+
+    using GameInputClient client = GameInputClient.Create();
+    if (!client.TryCreateAutomation(out GameInputAutomation? automation))
+    {
+        Console.WriteLine("目前無法取得 IGameInputAutomation（E_NOINTERFACE）。");
+        Console.WriteLine("請確認已安裝支援 GameInput 4.1 的執行階段，且在啟動程序前設定環境變數 GAMEINPUT_AUTOMATION_ENABLE=1（不可為 SYSTEM 身分）。");
+        return;
+    }
+
+    using (automation)
+    {
+        AppLocalDeviceId deviceId = automation.AddDevice(GameInputKind.GameInputKindGamepad);
+        try
+        {
+            automation.InjectGamepadReading(in deviceId, new GameInputGamepadState
+            {
+                Buttons = GameInputGamepadButtons.GameInputGamepadA,
+                LeftTrigger = 0.5f,
+                LeftThumbstickX = 0.75f
+            });
+            Console.WriteLine("已建立合成 Gamepad 並注入測試輸入讀數（Buttons=A, LeftTrigger=0.5, LeftThumbstickX=0.75）。");
+        }
+        finally
+        {
+            automation.RemoveDevice(in deviceId);
+        }
+
+        Console.WriteLine("已移除合成 Gamepad。");
     }
 }
 

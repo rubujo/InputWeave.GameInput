@@ -1,14 +1,16 @@
 {
   "packageId": "Microsoft.GameInput",
-  "packageVersion": "4.0.306",
+  "packageVersion": "4.1.315",
   "apiVersion": 4,
-  "nupkgSha256": "B7FACB296FD0EAED20B3D60DCA5345A5FCFA674398B34D6F0DBC2793D502E3C1",
+  "nupkgSha256": "7573FEFD17C17969DB561064CDFA6CDFDBC580067DF91858423E70EF349E3214",
   "headerPath": "native/include/GameInput.h",
   "headerSha256": "09B43DB68763D29CACBFEDCD4674ED7EF443ED2380A0BF20B2C8B452545D49A0",
+  "automationHeaderPath": "native/include/GameInputAutomation.h",
+  "automationHeaderSha256": "1DDB47D11021C9674C07A7449CBB66A9863CC1189D74FFF41D221BA01C1A0C10",
   "redistPath": "redist/GameInputRedist.msi",
-  "redistSha256": "332D20E4C2C74D16907EB4D545A52C3818CC0D35801AD2DCBF54F703FDA081B7",
+  "redistSha256": "56DEF8990942132E8C966D47241FD81CA5E20A7A5FAEC46993595F0ED85B39DD",
   "generatedEnumsPath": "src/InputWeave.GameInput/Interop/Generated/GameInputEnums.g.cs",
   "generatedAbiManifestPath": "src/InputWeave.GameInput/Interop/Generated/gameinput-abi-manifest.json",
   "generatedInteropOutputDir": "src/InputWeave.GameInput/Interop/Generated",
-  "source": "https://www.nuget.org/packages/Microsoft.GameInput/4.0.306"
+  "source": "https://www.nuget.org/packages/Microsoft.GameInput/4.1.315"
 }

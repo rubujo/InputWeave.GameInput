@@ -45,4 +45,9 @@ public static class GameInputIids
     /// Represents the native GameInput field or constant corresponding to GameInputIids.IGameInputMapper. 表示 GameInputIids.IGameInputMapper 對應的 GameInput 原生欄位或常數。
     /// </summary>
     public static readonly Guid IGameInputMapper = new("3C600700-F16C-49CE-9BE6-6A2EF752ED5E");
+
+    /// <summary>
+    /// Represents the native GameInput field or constant corresponding to GameInputIids.IGameInputAutomation. 表示 GameInputIids.IGameInputAutomation 對應的 GameInput 原生欄位或常數。
+    /// </summary>
+    public static readonly Guid IGameInputAutomation = new("AC2B5C4A-2B8D-49A1-9ECB-69FF8B7466B0");
 }

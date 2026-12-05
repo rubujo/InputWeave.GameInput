@@ -2523,6 +2523,32 @@
           "signature": "IFACEMETHOD_(bool, GetRacingWheelButtonMappingInfo)( _In_ GameInputRacingWheelButtons buttonElement, _Out_ GameInputButtonMapping* mapping) PURE;"
         }
       ]
+    },
+    {
+      "name": "IGameInputAutomation",
+      "iid": "AC2B5C4A-2B8D-49A1-9ECB-69FF8B7466B0",
+      "methods": [
+        {
+          "name": "AddDevice",
+          "signature": "IFACEMETHOD(AddDevice)( GameInputKind supportedInput, _Out_ APP_LOCAL_DEVICE_ID* deviceId) PURE;"
+        },
+        {
+          "name": "RemoveDevice",
+          "signature": "IFACEMETHOD(RemoveDevice)( _In_ const APP_LOCAL_DEVICE_ID* deviceId) PURE;"
+        },
+        {
+          "name": "InjectGamepadReading",
+          "signature": "IFACEMETHOD(InjectGamepadReading)( _In_ const APP_LOCAL_DEVICE_ID* deviceId, _In_ const GameInputGamepadState* state) PURE;"
+        },
+        {
+          "name": "InjectKeyboardReading",
+          "signature": "IFACEMETHOD(InjectKeyboardReading)( _In_ const APP_LOCAL_DEVICE_ID* deviceId, uint32_t keyCount, _In_reads_(keyCount) const GameInputKeyState* keys) PURE;"
+        },
+        {
+          "name": "InjectMouseReading",
+          "signature": "IFACEMETHOD(InjectMouseReading)( _In_ const APP_LOCAL_DEVICE_ID* deviceId, _In_ const GameInputMouseState* state) PURE;"
+        }
+      ]
     }
   ],
   "hResults": [

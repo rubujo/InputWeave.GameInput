@@ -151,6 +151,16 @@
         "GetRacingWheelAxisMappingInfo",
         "GetRacingWheelButtonMappingInfo"
       ]
+    },
+    "IGameInputAutomation": {
+      "wrapper": "GameInputAutomation",
+      "methods": [
+        "AddDevice",
+        "RemoveDevice",
+        "InjectGamepadReading",
+        "InjectKeyboardReading",
+        "InjectMouseReading"
+      ]
     }
   },
   "functions": {

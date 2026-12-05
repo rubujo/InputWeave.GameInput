@@ -265,12 +265,13 @@ public sealed class GameInputSurfaceTests
         Assert.AreEqual(27, root.GetProperty("enums").GetArrayLength());
         Assert.AreEqual(33, root.GetProperty("structs").GetArrayLength());
         Assert.AreEqual(2, root.GetProperty("callbacks").GetArrayLength());
-        Assert.AreEqual(7, root.GetProperty("interfaces").GetArrayLength());
+        Assert.AreEqual(8, root.GetProperty("interfaces").GetArrayLength());
         Assert.AreEqual(10, root.GetProperty("hResults").GetArrayLength());
 
         AssertJsonArrayContains(root.GetProperty("interfaces"), "name", "IGameInput");
         AssertJsonArrayContains(root.GetProperty("interfaces"), "name", "IGameInputReading");
         AssertJsonArrayContains(root.GetProperty("interfaces"), "name", "IGameInputDevice");
+        AssertJsonArrayContains(root.GetProperty("interfaces"), "name", "IGameInputAutomation");
         AssertJsonArrayContains(root.GetProperty("callbacks"), "name", "GameInputReadingCallback");
         AssertJsonArrayContains(root.GetProperty("hResults"), "name", "GAMEINPUT_E_INPUT_KIND_NOT_PRESENT");
         AssertJsonArrayContains(root.GetProperty("structs"), "name", "GameInputForceFeedbackParams");

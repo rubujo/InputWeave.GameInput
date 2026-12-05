@@ -803,6 +803,13 @@
     "IGameInputMapper.GetGamepadButtonMappingInfo": "Calls the native GameInput COM method corresponding to IGameInputMapper.GetGamepadButtonMappingInfo. 呼叫 IGameInputMapper.GetGamepadButtonMappingInfo 對應的 GameInput 原生 COM 方法。",
     "IGameInputMapper.GetRacingWheelAxisMappingInfo": "Calls the native GameInput COM method corresponding to IGameInputMapper.GetRacingWheelAxisMappingInfo. 呼叫 IGameInputMapper.GetRacingWheelAxisMappingInfo 對應的 GameInput 原生 COM 方法。",
     "IGameInputMapper.GetRacingWheelButtonMappingInfo": "Calls the native GameInput COM method corresponding to IGameInputMapper.GetRacingWheelButtonMappingInfo. 呼叫 IGameInputMapper.GetRacingWheelButtonMappingInfo 對應的 GameInput 原生 COM 方法。",
+    "IGameInputAutomation": "Represents the GameInput COM interface corresponding to IGameInputAutomation for injecting synthetic input in automated tests. 表示用於在自動化測試中注入合成輸入的 IGameInputAutomation 對應 GameInput COM 介面。",
+    "GameInputIids.IGameInputAutomation": "Represents the native GameInput field or constant corresponding to GameInputIids.IGameInputAutomation. 表示 GameInputIids.IGameInputAutomation 對應的 GameInput 原生欄位或常數。",
+    "IGameInputAutomation.AddDevice": "Calls the native GameInput COM method corresponding to IGameInputAutomation.AddDevice to register a synthetic device. 呼叫 IGameInputAutomation.AddDevice 對應的 GameInput 原生 COM 方法以註冊合成裝置。",
+    "IGameInputAutomation.RemoveDevice": "Calls the native GameInput COM method corresponding to IGameInputAutomation.RemoveDevice to remove a synthetic device. 呼叫 IGameInputAutomation.RemoveDevice 對應的 GameInput 原生 COM 方法以移除合成裝置。",
+    "IGameInputAutomation.InjectGamepadReading": "Calls the native GameInput COM method corresponding to IGameInputAutomation.InjectGamepadReading to inject a synthetic gamepad reading. 呼叫 IGameInputAutomation.InjectGamepadReading 對應的 GameInput 原生 COM 方法以注入合成遊戲手把讀數。",
+    "IGameInputAutomation.InjectKeyboardReading": "Calls the native GameInput COM method corresponding to IGameInputAutomation.InjectKeyboardReading to inject synthetic keyboard key states. 呼叫 IGameInputAutomation.InjectKeyboardReading 對應的 GameInput 原生 COM 方法以注入合成鍵盤按鍵狀態。",
+    "IGameInputAutomation.InjectMouseReading": "Calls the native GameInput COM method corresponding to IGameInputAutomation.InjectMouseReading to inject a synthetic mouse reading. 呼叫 IGameInputAutomation.InjectMouseReading 對應的 GameInput 原生 COM 方法以注入合成滑鼠讀數。",
     "GameInputReadingCallback": "Represents the native GameInput callback delegate corresponding to GameInputReadingCallback. 表示 GameInputReadingCallback 對應的 GameInput 原生 callback delegate。",
     "GameInputDeviceCallback": "Represents the native GameInput callback delegate corresponding to GameInputDeviceCallback. 表示 GameInputDeviceCallback 對應的 GameInput 原生 callback delegate。",
     "GameInputConstants.GameInputGamepadModuleSystemDuo": "The native GameInputGamepadModuleSystemDuo constant. 原生 GameInputGamepadModuleSystemDuo 常數。",
@@ -1159,6 +1166,26 @@
       "buttonElement": "The button element whose mapping is queried. 要查詢 mapping 的 button 元素。",
       "mapping": "The native buffer that receives the mapping information. 接收 mapping 資訊的原生緩衝區。"
     },
+    "IGameInputAutomation.AddDevice": {
+      "supportedInput": "The input kinds supported by the synthetic device. 合成裝置支援的輸入類型。",
+      "deviceId": "The output field that receives the synthetic device identifier. 接收合成裝置識別碼的輸出欄位。"
+    },
+    "IGameInputAutomation.RemoveDevice": {
+      "deviceId": "The identifier of the synthetic device to remove. 要移除的合成裝置識別碼。"
+    },
+    "IGameInputAutomation.InjectGamepadReading": {
+      "deviceId": "The identifier of the target synthetic gamepad device. 目標合成遊戲手把裝置的識別碼。",
+      "state": "The synthetic gamepad state to inject. 要注入的合成遊戲手把狀態。"
+    },
+    "IGameInputAutomation.InjectKeyboardReading": {
+      "deviceId": "The identifier of the target synthetic keyboard device. 目標合成鍵盤裝置的識別碼。",
+      "keyCount": "The number of key state entries in the buffer. 緩衝區中的按鍵狀態項目數量。",
+      "keys": "Pointer to the array of synthetic key states to inject. 指向要注入的合成按鍵狀態陣列的指標。"
+    },
+    "IGameInputAutomation.InjectMouseReading": {
+      "deviceId": "The identifier of the target synthetic mouse device. 目標合成滑鼠裝置的識別碼。",
+      "state": "The synthetic mouse state to inject. 要注入的合成滑鼠狀態。"
+    },
     "GameInputReadingCallback": {
       "callbackToken": "The callback token assigned by GameInput. GameInput 指派的 callback token。",
       "context": "The user context pointer supplied when the callback was registered. 註冊 callback 時傳入的使用者內容指標。",
@@ -1268,6 +1295,11 @@
     "IGameInputMapper.GetGamepadAxisMappingInfo": "Returns true when the native API reports success or the requested state exists; otherwise returns false. 若原生 API 回報成功或指定狀態存在，傳回 true；否則傳回 false。",
     "IGameInputMapper.GetGamepadButtonMappingInfo": "Returns true when the native API reports success or the requested state exists; otherwise returns false. 若原生 API 回報成功或指定狀態存在，傳回 true；否則傳回 false。",
     "IGameInputMapper.GetRacingWheelAxisMappingInfo": "Returns true when the native API reports success or the requested state exists; otherwise returns false. 若原生 API 回報成功或指定狀態存在，傳回 true；否則傳回 false。",
-    "IGameInputMapper.GetRacingWheelButtonMappingInfo": "Returns true when the native API reports success or the requested state exists; otherwise returns false. 若原生 API 回報成功或指定狀態存在，傳回 true；否則傳回 false。"
+    "IGameInputMapper.GetRacingWheelButtonMappingInfo": "Returns true when the native API reports success or the requested state exists; otherwise returns false. 若原生 API 回報成功或指定狀態存在，傳回 true；否則傳回 false。",
+    "IGameInputAutomation.AddDevice": "The native HRESULT value. 原生 HRESULT 值。",
+    "IGameInputAutomation.RemoveDevice": "The native HRESULT value. 原生 HRESULT 值。",
+    "IGameInputAutomation.InjectGamepadReading": "The native HRESULT value. 原生 HRESULT 值。",
+    "IGameInputAutomation.InjectKeyboardReading": "The native HRESULT value. 原生 HRESULT 值。",
+    "IGameInputAutomation.InjectMouseReading": "The native HRESULT value. 原生 HRESULT 值。"
   }
 }

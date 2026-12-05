@@ -42,6 +42,26 @@ internal readonly unsafe struct IGameInput(IntPtr pointer) : IEquatable<IGameInp
     private IGameInputVtbl* Vtbl => (IGameInputVtbl*)(*(void**)Pointer);
 
     /// <summary>
+    /// Calls QueryInterface on the native vtable to query another COM interface pointer.
+    /// 呼叫原生 vtable 的 QueryInterface，查詢另一個 COM 介面指標。
+    /// </summary>
+    /// <param name="iid">The target interface identifier. 目標介面識別碼。</param>
+    /// <param name="result">The queried interface pointer when successful. 成功時接收查詢到的介面指標。</param>
+    /// <returns>The HRESULT returned by QueryInterface. QueryInterface 回傳的 HRESULT。</returns>
+    public int QueryInterface(ref Guid iid, out IntPtr result)
+    {
+        void* rawResult = null;
+        int hResult;
+        fixed (Guid* iidPtr = &iid)
+        {
+            hResult = Vtbl->QueryInterface(Pointer, iidPtr, &rawResult);
+        }
+
+        result = (IntPtr)rawResult;
+        return hResult;
+    }
+
+    /// <summary>
     /// Calls AddRef on the native vtable to increment the reference count.
     /// 呼叫原生 vtable 的 AddRef，增加參考計數。
     /// </summary>
@@ -297,6 +317,26 @@ internal readonly unsafe struct IGameInputRawDeviceReport(IntPtr pointer) : IEqu
     private IGameInputRawDeviceReportVtbl* Vtbl => (IGameInputRawDeviceReportVtbl*)(*(void**)Pointer);
 
     /// <summary>
+    /// Calls QueryInterface on the native vtable to query another COM interface pointer.
+    /// 呼叫原生 vtable 的 QueryInterface，查詢另一個 COM 介面指標。
+    /// </summary>
+    /// <param name="iid">The target interface identifier. 目標介面識別碼。</param>
+    /// <param name="result">The queried interface pointer when successful. 成功時接收查詢到的介面指標。</param>
+    /// <returns>The HRESULT returned by QueryInterface. QueryInterface 回傳的 HRESULT。</returns>
+    public int QueryInterface(ref Guid iid, out IntPtr result)
+    {
+        void* rawResult = null;
+        int hResult;
+        fixed (Guid* iidPtr = &iid)
+        {
+            hResult = Vtbl->QueryInterface(Pointer, iidPtr, &rawResult);
+        }
+
+        result = (IntPtr)rawResult;
+        return hResult;
+    }
+
+    /// <summary>
     /// Calls AddRef on the native vtable to increment the reference count.
     /// 呼叫原生 vtable 的 AddRef，增加參考計數。
     /// </summary>
@@ -435,6 +475,26 @@ internal readonly unsafe struct IGameInputReading(IntPtr pointer) : IEquatable<I
     public IntPtr Pointer { get; } = pointer;
 
     private IGameInputReadingVtbl* Vtbl => (IGameInputReadingVtbl*)(*(void**)Pointer);
+
+    /// <summary>
+    /// Calls QueryInterface on the native vtable to query another COM interface pointer.
+    /// 呼叫原生 vtable 的 QueryInterface，查詢另一個 COM 介面指標。
+    /// </summary>
+    /// <param name="iid">The target interface identifier. 目標介面識別碼。</param>
+    /// <param name="result">The queried interface pointer when successful. 成功時接收查詢到的介面指標。</param>
+    /// <returns>The HRESULT returned by QueryInterface. QueryInterface 回傳的 HRESULT。</returns>
+    public int QueryInterface(ref Guid iid, out IntPtr result)
+    {
+        void* rawResult = null;
+        int hResult;
+        fixed (Guid* iidPtr = &iid)
+        {
+            hResult = Vtbl->QueryInterface(Pointer, iidPtr, &rawResult);
+        }
+
+        result = (IntPtr)rawResult;
+        return hResult;
+    }
 
     /// <summary>
     /// Calls AddRef on the native vtable to increment the reference count.
@@ -795,6 +855,26 @@ internal readonly unsafe struct IGameInputDevice(IntPtr pointer) : IEquatable<IG
     public IntPtr Pointer { get; } = pointer;
 
     private IGameInputDeviceVtbl* Vtbl => (IGameInputDeviceVtbl*)(*(void**)Pointer);
+
+    /// <summary>
+    /// Calls QueryInterface on the native vtable to query another COM interface pointer.
+    /// 呼叫原生 vtable 的 QueryInterface，查詢另一個 COM 介面指標。
+    /// </summary>
+    /// <param name="iid">The target interface identifier. 目標介面識別碼。</param>
+    /// <param name="result">The queried interface pointer when successful. 成功時接收查詢到的介面指標。</param>
+    /// <returns>The HRESULT returned by QueryInterface. QueryInterface 回傳的 HRESULT。</returns>
+    public int QueryInterface(ref Guid iid, out IntPtr result)
+    {
+        void* rawResult = null;
+        int hResult;
+        fixed (Guid* iidPtr = &iid)
+        {
+            hResult = Vtbl->QueryInterface(Pointer, iidPtr, &rawResult);
+        }
+
+        result = (IntPtr)rawResult;
+        return hResult;
+    }
 
     /// <summary>
     /// Calls AddRef on the native vtable to increment the reference count.
@@ -1529,6 +1609,26 @@ internal readonly unsafe struct IGameInputDispatcher(IntPtr pointer) : IEquatabl
     private IGameInputDispatcherVtbl* Vtbl => (IGameInputDispatcherVtbl*)(*(void**)Pointer);
 
     /// <summary>
+    /// Calls QueryInterface on the native vtable to query another COM interface pointer.
+    /// 呼叫原生 vtable 的 QueryInterface，查詢另一個 COM 介面指標。
+    /// </summary>
+    /// <param name="iid">The target interface identifier. 目標介面識別碼。</param>
+    /// <param name="result">The queried interface pointer when successful. 成功時接收查詢到的介面指標。</param>
+    /// <returns>The HRESULT returned by QueryInterface. QueryInterface 回傳的 HRESULT。</returns>
+    public int QueryInterface(ref Guid iid, out IntPtr result)
+    {
+        void* rawResult = null;
+        int hResult;
+        fixed (Guid* iidPtr = &iid)
+        {
+            hResult = Vtbl->QueryInterface(Pointer, iidPtr, &rawResult);
+        }
+
+        result = (IntPtr)rawResult;
+        return hResult;
+    }
+
+    /// <summary>
     /// Calls AddRef on the native vtable to increment the reference count.
     /// 呼叫原生 vtable 的 AddRef，增加參考計數。
     /// </summary>
@@ -1623,6 +1723,26 @@ internal readonly unsafe struct IGameInputForceFeedbackEffect(IntPtr pointer) : 
     public IntPtr Pointer { get; } = pointer;
 
     private IGameInputForceFeedbackEffectVtbl* Vtbl => (IGameInputForceFeedbackEffectVtbl*)(*(void**)Pointer);
+
+    /// <summary>
+    /// Calls QueryInterface on the native vtable to query another COM interface pointer.
+    /// 呼叫原生 vtable 的 QueryInterface，查詢另一個 COM 介面指標。
+    /// </summary>
+    /// <param name="iid">The target interface identifier. 目標介面識別碼。</param>
+    /// <param name="result">The queried interface pointer when successful. 成功時接收查詢到的介面指標。</param>
+    /// <returns>The HRESULT returned by QueryInterface. QueryInterface 回傳的 HRESULT。</returns>
+    public int QueryInterface(ref Guid iid, out IntPtr result)
+    {
+        void* rawResult = null;
+        int hResult;
+        fixed (Guid* iidPtr = &iid)
+        {
+            hResult = Vtbl->QueryInterface(Pointer, iidPtr, &rawResult);
+        }
+
+        result = (IntPtr)rawResult;
+        return hResult;
+    }
 
     /// <summary>
     /// Calls AddRef on the native vtable to increment the reference count.
@@ -1772,6 +1892,26 @@ internal readonly unsafe struct IGameInputMapper(IntPtr pointer) : IEquatable<IG
     private IGameInputMapperVtbl* Vtbl => (IGameInputMapperVtbl*)(*(void**)Pointer);
 
     /// <summary>
+    /// Calls QueryInterface on the native vtable to query another COM interface pointer.
+    /// 呼叫原生 vtable 的 QueryInterface，查詢另一個 COM 介面指標。
+    /// </summary>
+    /// <param name="iid">The target interface identifier. 目標介面識別碼。</param>
+    /// <param name="result">The queried interface pointer when successful. 成功時接收查詢到的介面指標。</param>
+    /// <returns>The HRESULT returned by QueryInterface. QueryInterface 回傳的 HRESULT。</returns>
+    public int QueryInterface(ref Guid iid, out IntPtr result)
+    {
+        void* rawResult = null;
+        int hResult;
+        fixed (Guid* iidPtr = &iid)
+        {
+            hResult = Vtbl->QueryInterface(Pointer, iidPtr, &rawResult);
+        }
+
+        result = (IntPtr)rawResult;
+        return hResult;
+    }
+
+    /// <summary>
     /// Calls AddRef on the native vtable to increment the reference count.
     /// 呼叫原生 vtable 的 AddRef，增加參考計數。
     /// </summary>
@@ -1889,5 +2029,165 @@ internal readonly unsafe struct IGameInputMapper(IntPtr pointer) : IEquatable<IG
     public unsafe bool GetRacingWheelButtonMappingInfo(GameInputRacingWheelButtons buttonElement, IntPtr mapping)
     {
         return Vtbl->GetRacingWheelButtonMappingInfo(Pointer, buttonElement, mapping) != 0;
+    }
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct IGameInputAutomationVtbl
+{
+    public delegate* unmanaged[Stdcall]<IntPtr, Guid*, void**, int> QueryInterface;
+    public delegate* unmanaged[Stdcall]<IntPtr, uint> AddRef;
+    public delegate* unmanaged[Stdcall]<IntPtr, uint> Release;
+    public delegate* unmanaged[Stdcall]<IntPtr, GameInputKind, AppLocalDeviceId*, int> AddDevice;
+    public delegate* unmanaged[Stdcall]<IntPtr, AppLocalDeviceId*, int> RemoveDevice;
+    public delegate* unmanaged[Stdcall]<IntPtr, AppLocalDeviceId*, IntPtr, int> InjectGamepadReading;
+    public delegate* unmanaged[Stdcall]<IntPtr, AppLocalDeviceId*, uint, IntPtr, int> InjectKeyboardReading;
+    public delegate* unmanaged[Stdcall]<IntPtr, AppLocalDeviceId*, IntPtr, int> InjectMouseReading;
+}
+
+/// <summary>
+/// Represents the GameInput COM interface corresponding to IGameInputAutomation for injecting synthetic input in automated tests. 表示用於在自動化測試中注入合成輸入的 IGameInputAutomation 對應 GameInput COM 介面。
+/// </summary>
+internal readonly unsafe struct IGameInputAutomation(IntPtr pointer) : IEquatable<IGameInputAutomation>
+{
+    /// <summary>
+    /// The native COM pointer held by this wrapper.
+    /// 這個包裝所持有的原生 COM 指標。
+    /// </summary>
+    public IntPtr Pointer { get; } = pointer;
+
+    private IGameInputAutomationVtbl* Vtbl => (IGameInputAutomationVtbl*)(*(void**)Pointer);
+
+    /// <summary>
+    /// Calls QueryInterface on the native vtable to query another COM interface pointer.
+    /// 呼叫原生 vtable 的 QueryInterface，查詢另一個 COM 介面指標。
+    /// </summary>
+    /// <param name="iid">The target interface identifier. 目標介面識別碼。</param>
+    /// <param name="result">The queried interface pointer when successful. 成功時接收查詢到的介面指標。</param>
+    /// <returns>The HRESULT returned by QueryInterface. QueryInterface 回傳的 HRESULT。</returns>
+    public int QueryInterface(ref Guid iid, out IntPtr result)
+    {
+        void* rawResult = null;
+        int hResult;
+        fixed (Guid* iidPtr = &iid)
+        {
+            hResult = Vtbl->QueryInterface(Pointer, iidPtr, &rawResult);
+        }
+
+        result = (IntPtr)rawResult;
+        return hResult;
+    }
+
+    /// <summary>
+    /// Calls AddRef on the native vtable to increment the reference count.
+    /// 呼叫原生 vtable 的 AddRef，增加參考計數。
+    /// </summary>
+    /// <returns>The reference count after the call. 呼叫後的參考計數。</returns>
+    public uint AddRef()
+    {
+        return Vtbl->AddRef(Pointer);
+    }
+
+    /// <summary>
+    /// Calls Release on the native vtable to decrement the reference count and release the native object when needed.
+    /// 呼叫原生 vtable 的 Release，減少參考計數並視需要釋放原生物件。
+    /// </summary>
+    /// <returns>The reference count after the call. 呼叫後的參考計數。</returns>
+    public uint Release()
+    {
+        return Vtbl->Release(Pointer);
+    }
+
+    /// <summary>
+    /// Determines whether two IGameInputAutomation values point to the same native object.
+    /// 比較兩個 IGameInputAutomation 是否指向同一個原生物件。
+    /// </summary>
+    /// <param name="other">The other IGameInputAutomation to compare. 要比較的另一個 IGameInputAutomation。</param>
+    /// <returns>Returns true when the native pointers are identical; otherwise returns false. 原生指標相同時傳回 true；否則傳回 false。</returns>
+    public bool Equals(IGameInputAutomation other)
+    {
+        return Pointer == other.Pointer;
+    }
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj)
+    {
+        return obj is IGameInputAutomation other && Equals(other);
+    }
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+    {
+        return Pointer.GetHashCode();
+    }
+
+    /// <summary>
+    /// Calls the native GameInput COM method corresponding to IGameInputAutomation.AddDevice to register a synthetic device. 呼叫 IGameInputAutomation.AddDevice 對應的 GameInput 原生 COM 方法以註冊合成裝置。
+    /// </summary>
+    /// <param name="supportedInput">The input kinds supported by the synthetic device. 合成裝置支援的輸入類型。</param>
+    /// <param name="deviceId">The output field that receives the synthetic device identifier. 接收合成裝置識別碼的輸出欄位。</param>
+    /// <returns>The native HRESULT value. 原生 HRESULT 值。</returns>
+    public unsafe int AddDevice(GameInputKind supportedInput, out AppLocalDeviceId deviceId)
+    {
+        fixed (AppLocalDeviceId* deviceIdPtr = &deviceId)
+        {
+            return Vtbl->AddDevice(Pointer, supportedInput, deviceIdPtr);
+        }
+    }
+
+    /// <summary>
+    /// Calls the native GameInput COM method corresponding to IGameInputAutomation.RemoveDevice to remove a synthetic device. 呼叫 IGameInputAutomation.RemoveDevice 對應的 GameInput 原生 COM 方法以移除合成裝置。
+    /// </summary>
+    /// <param name="deviceId">The identifier of the synthetic device to remove. 要移除的合成裝置識別碼。</param>
+    /// <returns>The native HRESULT value. 原生 HRESULT 值。</returns>
+    public unsafe int RemoveDevice(ref AppLocalDeviceId deviceId)
+    {
+        fixed (AppLocalDeviceId* deviceIdPtr = &deviceId)
+        {
+            return Vtbl->RemoveDevice(Pointer, deviceIdPtr);
+        }
+    }
+
+    /// <summary>
+    /// Calls the native GameInput COM method corresponding to IGameInputAutomation.InjectGamepadReading to inject a synthetic gamepad reading. 呼叫 IGameInputAutomation.InjectGamepadReading 對應的 GameInput 原生 COM 方法以注入合成遊戲手把讀數。
+    /// </summary>
+    /// <param name="deviceId">The identifier of the target synthetic gamepad device. 目標合成遊戲手把裝置的識別碼。</param>
+    /// <param name="state">The synthetic gamepad state to inject. 要注入的合成遊戲手把狀態。</param>
+    /// <returns>The native HRESULT value. 原生 HRESULT 值。</returns>
+    public unsafe int InjectGamepadReading(ref AppLocalDeviceId deviceId, IntPtr state)
+    {
+        fixed (AppLocalDeviceId* deviceIdPtr = &deviceId)
+        {
+            return Vtbl->InjectGamepadReading(Pointer, deviceIdPtr, state);
+        }
+    }
+
+    /// <summary>
+    /// Calls the native GameInput COM method corresponding to IGameInputAutomation.InjectKeyboardReading to inject synthetic keyboard key states. 呼叫 IGameInputAutomation.InjectKeyboardReading 對應的 GameInput 原生 COM 方法以注入合成鍵盤按鍵狀態。
+    /// </summary>
+    /// <param name="deviceId">The identifier of the target synthetic keyboard device. 目標合成鍵盤裝置的識別碼。</param>
+    /// <param name="keyCount">The number of key state entries in the buffer. 緩衝區中的按鍵狀態項目數量。</param>
+    /// <param name="keys">Pointer to the array of synthetic key states to inject. 指向要注入的合成按鍵狀態陣列的指標。</param>
+    /// <returns>The native HRESULT value. 原生 HRESULT 值。</returns>
+    public unsafe int InjectKeyboardReading(ref AppLocalDeviceId deviceId, uint keyCount, IntPtr keys)
+    {
+        fixed (AppLocalDeviceId* deviceIdPtr = &deviceId)
+        {
+            return Vtbl->InjectKeyboardReading(Pointer, deviceIdPtr, keyCount, keys);
+        }
+    }
+
+    /// <summary>
+    /// Calls the native GameInput COM method corresponding to IGameInputAutomation.InjectMouseReading to inject a synthetic mouse reading. 呼叫 IGameInputAutomation.InjectMouseReading 對應的 GameInput 原生 COM 方法以注入合成滑鼠讀數。
+    /// </summary>
+    /// <param name="deviceId">The identifier of the target synthetic mouse device. 目標合成滑鼠裝置的識別碼。</param>
+    /// <param name="state">The synthetic mouse state to inject. 要注入的合成滑鼠狀態。</param>
+    /// <returns>The native HRESULT value. 原生 HRESULT 值。</returns>
+    public unsafe int InjectMouseReading(ref AppLocalDeviceId deviceId, IntPtr state)
+    {
+        fixed (AppLocalDeviceId* deviceIdPtr = &deviceId)
+        {
+            return Vtbl->InjectMouseReading(Pointer, deviceIdPtr, state);
+        }
     }
 }

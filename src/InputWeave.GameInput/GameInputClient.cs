@@ -28,6 +28,7 @@ public sealed class GameInputClient : IDisposable
     /// 避免把異常長的字串傳入原生呼叫。
     /// </remarks>
     public const int MaxPlatformStringLength = 1024;
+    private const int HResultNoInterface = unchecked((int)0x80004002);
 
 #if NET8_0_OR_GREATER
     private static unsafe IntPtr ReadingCallbackPointer => (IntPtr)(delegate* unmanaged[Stdcall]<ulong, IntPtr, IGameInputReading, void>)&OnReadingCallback;
@@ -557,6 +558,53 @@ public sealed class GameInputClient : IDisposable
         return dispatcher is { } dispatcherValue
             ? new GameInputDispatcher(dispatcherValue)
             : throw new GameInputException(GameInputHResult.ObjectNoLongerExists);
+    }
+
+    /// <summary>
+    /// Queries the <c>IGameInputAutomation</c> interface for injecting synthetic input in automated tests.
+    /// 查詢用於在自動化測試中注入合成輸入的 <c>IGameInputAutomation</c> 介面。
+    /// </summary>
+    /// <returns>The newly created <see cref="GameInputAutomation"/> wrapper. 新建立的 <see cref="GameInputAutomation"/> 包裝。</returns>
+    /// <exception cref="GameInputException">The runtime does not expose <c>IGameInputAutomation</c> (for example, <c>GAMEINPUT_AUTOMATION_ENABLE</c> is not set) or the query failed. 執行階段未開放 <c>IGameInputAutomation</c>（例如未設定 <c>GAMEINPUT_AUTOMATION_ENABLE</c>）或查詢失敗。</exception>
+    public GameInputAutomation CreateAutomation()
+    {
+        int hResult = QueryAutomation(out GameInputAutomation? automation);
+        GameInputException.ThrowIfFailed(hResult);
+        return automation ?? throw new GameInputException(GameInputHResult.ObjectNoLongerExists);
+    }
+
+    /// <summary>
+    /// Tries to query the <c>IGameInputAutomation</c> interface for injecting synthetic input in automated tests.
+    /// 嘗試查詢用於在自動化測試中注入合成輸入的 <c>IGameInputAutomation</c> 介面。
+    /// </summary>
+    /// <param name="automation">When this method returns <see langword="true"/>, contains the created <see cref="GameInputAutomation"/> wrapper; otherwise <see langword="null"/>. 傳回 <see langword="true"/> 時為建立的 <see cref="GameInputAutomation"/> 包裝；否則為 <see langword="null"/>。</param>
+    /// <returns><see langword="true"/> if <c>IGameInputAutomation</c> is available; <see langword="false"/> if the runtime returned <c>E_NOINTERFACE</c>. 若 <c>IGameInputAutomation</c> 可用則傳回 <see langword="true"/>；若執行階段回傳 <c>E_NOINTERFACE</c> 則傳回 <see langword="false"/>。</returns>
+    /// <exception cref="GameInputException">The query failed with an unexpected HRESULT. 查詢失敗並回傳非預期的 HRESULT。</exception>
+    public bool TryCreateAutomation([NotNullWhen(true)] out GameInputAutomation? automation)
+    {
+        int hResult = QueryAutomation(out automation);
+        if (hResult == HResultNoInterface)
+        {
+            return false;
+        }
+
+        GameInputException.ThrowIfFailed(hResult);
+        return automation is not null;
+    }
+
+    private int QueryAutomation(out GameInputAutomation? automation)
+    {
+        Guid iid = GameInputIids.IGameInputAutomation;
+        using ComLease<IGameInput> call = EnterNative();
+        int hResult = call.Native.QueryInterface(ref iid, out IntPtr pointer);
+        if (hResult < 0 || pointer == IntPtr.Zero)
+        {
+            automation = null;
+            return hResult;
+        }
+
+        automation = new GameInputAutomation(new IGameInputAutomation(pointer));
+        return hResult;
     }
 
     /// <summary>

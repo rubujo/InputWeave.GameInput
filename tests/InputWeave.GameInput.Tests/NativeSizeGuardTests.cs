@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using InputWeave.GameInput.Interop;
 
 namespace InputWeave.GameInput.Tests;
 
@@ -42,4 +43,14 @@ public sealed class NativeSizeGuardTests
             () => GameInputDevice.EnsureNativeWrittenCount(4, 3, "測試寫入數量"));
     }
 
+    [TestMethod]
+    public unsafe void AutomationStateStructsMatchNativeSizes()
+    {
+        Assert.AreEqual(12, Marshal.SizeOf<GameInputKeyState>());
+        Assert.AreEqual(12, sizeof(GameInputKeyState));
+        Assert.AreEqual(28, Marshal.SizeOf<GameInputGamepadState>());
+        Assert.AreEqual(28, sizeof(GameInputGamepadState));
+        Assert.AreEqual(56, Marshal.SizeOf<GameInputMouseState>());
+        Assert.AreEqual(56, sizeof(GameInputMouseState));
+    }
 }

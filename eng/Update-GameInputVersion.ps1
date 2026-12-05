@@ -77,6 +77,10 @@ if ([int]$rootApiMatch.Groups[1].Value -ne $apiVersion)
     $headerRelativePath = "native/include/v$apiVersion/GameInput.h"
     $headerPath = Join-Path $extractPath $headerRelativePath
 }
+$automationHeaderRelativePath = Join-Path (Split-Path -Parent $headerRelativePath) 'GameInputAutomation.h'
+$automationHeaderRelativePath = $automationHeaderRelativePath.Replace('\', '/')
+$automationHeaderPath = Join-Path $extractPath $automationHeaderRelativePath
+$hasAutomationHeader = Test-Path -LiteralPath $automationHeaderPath -PathType Leaf
 $redistPath = Join-Path $extractPath 'redist\GameInputRedist.msi'
 if (-not (Test-Path -LiteralPath $headerPath -PathType Leaf))
 {
@@ -97,6 +101,7 @@ if (-not (Test-Path -LiteralPath $redistPath -PathType Leaf))
 
 $nupkgHash = Get-Sha256 -Path $nupkgPath
 $headerHash = Get-Sha256 -Path $headerPath
+$automationHeaderHash = if ($hasAutomationHeader) { Get-Sha256 -Path $automationHeaderPath } else { $null }
 $redistHash = Get-Sha256 -Path $redistPath
 
 $propsPath = Join-Path $repoRoot 'Directory.Packages.props'
@@ -111,10 +116,29 @@ $generatedEnumsPath = Join-Path $repoRoot 'src\InputWeave.GameInput\Interop\Gene
 $generatedAbiManifestPath = Join-Path $repoRoot 'src\InputWeave.GameInput\Interop\Generated\gameinput-abi-manifest.json'
 $generatedInteropOutputDir = Join-Path $repoRoot 'src\InputWeave.GameInput\Interop\Generated'
 $docsPath = Join-Path $repoRoot 'eng\gameinput-xml-docs.json'
-& dotnet run --project (Join-Path $repoRoot 'tools\InputWeave.GameInput.BindingsGenerator\InputWeave.GameInput.BindingsGenerator.csproj') -- --header $headerPath --output $generatedEnumsPath --manifest $generatedAbiManifestPath --interop-output-dir $generatedInteropOutputDir --docs $docsPath
+$generatorArgs = @('--header', $headerPath)
+if ($hasAutomationHeader)
+{
+    $generatorArgs += @('--extra-header', $automationHeaderPath)
+}
+$generatorArgs += @('--output', $generatedEnumsPath, '--manifest', $generatedAbiManifestPath, '--interop-output-dir', $generatedInteropOutputDir, '--docs', $docsPath)
+& dotnet run --project (Join-Path $repoRoot 'tools\InputWeave.GameInput.BindingsGenerator\InputWeave.GameInput.BindingsGenerator.csproj') -- @generatorArgs
 if ($LASTEXITCODE -ne 0)
 {
     throw 'GameInput 繫結產生器執行失敗。'
+}
+
+$automationBaselineEntries = if ($hasAutomationHeader)
+{
+    @"
+  "automationHeaderPath": "$automationHeaderRelativePath",
+  "automationHeaderSha256": "$automationHeaderHash",
+
+"@
+}
+else
+{
+    ''
 }
 
 $baseline = @"
@@ -125,7 +149,7 @@ $baseline = @"
   "nupkgSha256": "$nupkgHash",
   "headerPath": "$headerRelativePath",
   "headerSha256": "$headerHash",
-  "redistPath": "redist/GameInputRedist.msi",
+$automationBaselineEntries  "redistPath": "redist/GameInputRedist.msi",
   "redistSha256": "$redistHash",
   "generatedEnumsPath": "src/InputWeave.GameInput/Interop/Generated/GameInputEnums.g.cs",
   "generatedAbiManifestPath": "src/InputWeave.GameInput/Interop/Generated/gameinput-abi-manifest.json",

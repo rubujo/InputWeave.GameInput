@@ -1,10 +1,10 @@
 # InputWeave.GameInput v0.0.1 API 覆蓋率
 
-本報告定義 `InputWeave.GameInput v0.0.1` 的 100% 完整度標準。範圍鎖定 `Microsoft.GameInput 4.0.306`、GameInput API 版本 `4`，並以 `native/include/GameInput.h` 的公開介面範圍為準。
+本報告定義 `InputWeave.GameInput v0.0.1` 的 100% 完整度標準。範圍鎖定 `Microsoft.GameInput 4.1.315`、GameInput API 版本 `4`，並以 `native/include/GameInput.h` 與 `native/include/GameInputAutomation.h` 的公開介面範圍為準。
 
 本報告涵蓋 API 4 主標頭全部公開宣告；逐方法包裝清單為 `eng/gameinput-wrapper-coverage.json`，驗證器會逐項核對原生呼叫。硬體驗證結果另列於 `docs/gameinput-api4-validation.md`，不將宣告覆蓋率當成所有裝置功能的硬體實測。
 
-最後核對日期：2026-10-30
+最後核對日期：2026-12-05
 
 ## 覆蓋率摘要
 
@@ -15,14 +15,14 @@
 
 ## 低階互通層
 
-`src/InputWeave.GameInput/Interop/Generated/` 由 `GameInput.h` 產生並由 `eng/Verify-GameInputBindings.ps1` 驗證：
+`src/InputWeave.GameInput/Interop/Generated/` 由 `GameInput.h` 與 `GameInputAutomation.h` 產生並由 `eng/Verify-GameInputBindings.ps1` 驗證：
 
 - 列舉：27 / 27
 - 結構：33 / 33
 - 回呼委派：2 / 2
-- COM Interface：7 / 7
+- COM Interface：8 / 8
 - HRESULT：10 / 10
-- COM 方法：116 / 116
+- COM 方法：121 / 121
 - 原生函式：2 / 2
 - 常數：21 / 21
 - 常數、IID、方法順序：已驗證
@@ -42,6 +42,7 @@
 - Force Feedback / Haptics：`GameInputForceFeedback` Builder、具名 effect helper、`GameInputForceFeedbackEffect`、`GameInputHapticInfoSnapshot`
 - Rumble：依能力遮罩的 opt-in helper 與 `GameInputRumbleScope`
 - 聚合裝置：Create / Disable
+- 測試自動化：`GameInputAutomation`（透過 `GameInputClient.CreateAutomation()` / `TryCreateAutomation()` 查詢 `IGameInputAutomation`），支援新增／移除合成裝置與注入合成 Gamepad／Keyboard／Mouse 輸入讀數（需於首次建立 GameInput 前設定 `GAMEINPUT_AUTOMATION_ENABLE=1`）
 - 執行階段載入器：`GameInputRuntime` 提供與 Microsoft C++ 載入器對齊的受控執行階段選擇與探測診斷
 - 防禦性邊界：原生回報的數量與大小（raw report 上限 `GameInputRawDeviceReport.MaxRawDataSize`、元素數量與字串長度內部上限）超過上限時視為裝置或驅動程式回報異常，`Try*` 方法回傳 false、直接呼叫的方法拋出 `InvalidOperationException`；`FindDeviceFromPlatformString` 平台字串長度上限為 `GameInputClient.MaxPlatformStringLength`
 - 發佈支援界線：`net8.0` 與 `net10.0` 舊版曾跑過 `dotnet publish -p:PublishAot=true` 端對端驗證；API 4 證據以驗證報告為準（獨立探測專案 + 實體硬體，詳見 README「支援範圍」段落）；不宣告 single-file 發佈相容性，不包含原生橋接 DLL

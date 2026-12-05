@@ -20,6 +20,16 @@ if ((Get-Sha256 -Path $headerPath) -ne $baseline.headerSha256)
     throw 'GameInput.h SHA256 與 baseline 不一致。'
 }
 
+$automationHeaderPath = $null
+if ($null -ne $baseline.PSObject.Properties['automationHeaderPath'])
+{
+    $automationHeaderPath = Join-Path $packageRoot $baseline.automationHeaderPath
+    if ((Get-Sha256 -Path $automationHeaderPath) -ne $baseline.automationHeaderSha256)
+    {
+        throw 'GameInputAutomation.h SHA256 與 baseline 不一致。'
+    }
+}
+
 if ((Get-Sha256 -Path $redistPath) -ne $baseline.redistSha256)
 {
     throw 'GameInputRedist.msi SHA256 與 baseline 不一致。'
@@ -40,7 +50,13 @@ $expectedGeneratedDir = Join-Path $verifyRoot 'Generated'
 $expectedGenerated = Join-Path $expectedGeneratedDir 'GameInputEnums.g.cs'
 $expectedManifest = Join-Path $expectedGeneratedDir 'gameinput-abi-manifest.json'
 $docsPath = Join-Path $repoRoot 'eng\gameinput-xml-docs.json'
-& dotnet run --project (Join-Path $repoRoot 'tools\InputWeave.GameInput.BindingsGenerator\InputWeave.GameInput.BindingsGenerator.csproj') -- --header $headerPath --output $expectedGenerated --manifest $expectedManifest --interop-output-dir $expectedGeneratedDir --docs $docsPath
+$generatorArgs = @('--header', $headerPath)
+if ($null -ne $automationHeaderPath)
+{
+    $generatorArgs += @('--extra-header', $automationHeaderPath)
+}
+$generatorArgs += @('--output', $expectedGenerated, '--manifest', $expectedManifest, '--interop-output-dir', $expectedGeneratedDir, '--docs', $docsPath)
+& dotnet run --project (Join-Path $repoRoot 'tools\InputWeave.GameInput.BindingsGenerator\InputWeave.GameInput.BindingsGenerator.csproj') -- @generatorArgs
 if ($LASTEXITCODE -ne 0)
 {
     throw 'GameInput 繫結產生器執行失敗。'
@@ -85,7 +101,7 @@ foreach ($fileName in $expectedGeneratedFiles)
 $actualManifest = Join-Path $actualGeneratedDir 'gameinput-abi-manifest.json'
 $actualAbi = Get-Content -LiteralPath $actualManifest -Raw -Encoding utf8
 $manifest = $actualAbi | ConvertFrom-Json
-foreach ($required in @('IGameInput', 'IGameInputReading', 'IGameInputDevice', 'IGameInputRawDeviceReport', 'IGameInputDispatcher', 'IGameInputForceFeedbackEffect', 'IGameInputMapper'))
+foreach ($required in @('IGameInput', 'IGameInputReading', 'IGameInputDevice', 'IGameInputRawDeviceReport', 'IGameInputDispatcher', 'IGameInputForceFeedbackEffect', 'IGameInputMapper', 'IGameInputAutomation'))
 {
     if (-not @($manifest.interfaces | Where-Object { $_.name -eq $required }))
     {
